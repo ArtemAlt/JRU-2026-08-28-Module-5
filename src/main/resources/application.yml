@@ -17,9 +17,18 @@ app:
     admin: "admin"
   name: "My-App"
 spring:
+  application:
+    name: "products-service"
+  cloud:
+    gateway:
+      routes:
+        - id: user_service_route
+          uri: http://localhost:8081/
+          predicates:
+            - Path=/api/users/**
   datasource:
     url: jdbc:postgresql://localhost:5432/bankdb
-    username: ${DB_USER}
+    username: ${DB_USER:admin}
     password: secret
     driver-class-name: org.postgresql.Driver
   jpa:
@@ -38,7 +47,7 @@ logging:
   level:
     org.hibernate.SQL: DEBUG
 server:
-  port: ${SERVER_PORT}
+  port: ${SERVER_PORT:8080}
 
 jwt:
   secret: "string-secret-at-least-256-bits-long"
@@ -56,3 +65,13 @@ management:
       show-values: always
     metrics:
       enabled: true
+
+#eureka:
+#  client:
+#    register-with-eureka: false
+#    fetch-registry: false
+#
+#eureka:
+#  client:
+#    service-url:
+#      defaultZone: https://localhost:8761/eureka/
