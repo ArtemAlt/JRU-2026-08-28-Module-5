@@ -408,19 +408,20 @@ AGin - Cl - AG - Ev - Cl - In
     Посты Master Domain
         Опубликоваться на ленту
         Вызвать уведомление
+        Создать/редактировать/удалить пост
     Пользователь Master Domain
         Регистрироваться
         Авторизоваться
         Удалиться
         Менять профиль
-        Создать/редактировать/удалить пост
+
     Уведомления
         Создать
         Знает свой статус ?
     Лента
         Создать
         Обновляться
-    Подписка
+    Подписка Master Domain
         Создать
         Удалить
 Микросервисы
@@ -445,7 +446,7 @@ AGin - Cl - AG - Ev - Cl - In
                       user_id
                       data
 
-- Лента In (Sync)       - Out (X)
+- Лента In (Async)       - Out (X)
         user_id
         subscription_id
         post_id []
@@ -458,8 +459,58 @@ AGin - Cl - AG - Ev - Cl - In
            subscription_id  - user_id
                               user_id
                               data
-- Пользователь In - Out
-                    user_id
+           author_id -> subscription []
+- Пользователь In (Sync) - Out (Sync)
+                data         user_id
+
+- Service Discovery
+- API Gateway
+
+Путь
+создание поста
+Client -> API Gateway (Sync) -> Post Srvice (Sync) + DB -rw + outbox -> Broker post.created
+чтение / создание (Sync)
+Client -> API Gateway (Sync) -> Feed Service (Sync) + DB -r / Subscription Service (Sync) ->  Post Srvice (Sync) -> Feed Service (Sync) + DB -rw / -r
+создание подписки
+Client (author_id)-> API Gateway (Sync) -> Subscription Service (Sync) + DB -rw (author_id + user_id jwt) + outbox -> Broker subs.created
+создание ленты (Async)
+? - Subscription Service ->  Post Service -> Feed Service (Sync) + DB
+// Subscription Service ->  Feed Service (Sync) + DB -rw  -> Post Srvice -> Feed Service
+обновление ленты
+post.created (post-4, author_id) -> Subscription Service -> Post Service (Sync / Async) + DB -r -> Feed Service + DB -rw
+уведомление о новом посте
+post.created -> Notification Service
+регистрация
+Client -> API Gateway (Sync) -> User Service + DB -rw
+Auth
+Client -> API Gateway (Sync) -> User Service (JWT)
+уведомление о новом пользователе
+subs.created -> Notification Service
+
+{ user_id
+   posts: {
+    post-1: {
+        data: ,
+        author_id: ,
+        data:
+    },
+    post-2: {
+         data: ,
+         author_id: ,
+         data:
+    },
+    post-3: {
+         data: ,
+         author_id: ,
+         data:
+    },
+    post-4: {
+         data: ,
+         author_id: ,
+         data:
+    }
+   }
+}
 
 -------------
 3. Функциональные требования
