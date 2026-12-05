@@ -470,14 +470,14 @@ AGin - Cl - AG - Ev - Cl - In
 создание поста
 Client -> API Gateway (Sync) -> Post Srvice (Sync) + DB -rw + outbox -> Broker post.created
 чтение / создание (Sync)
-Client -> API Gateway (Sync) -> Feed Service (Sync) + DB -r / Subscription Service (Sync) ->  Post Srvice (Sync) -> Feed Service (Sync) + DB -rw / -r
+Client -> API Gateway (Sync) -> Feed Service (Sync) + DB -rd / Subscription Service (Sync) ->  Post Srvice (Sync) -> Feed Service (Sync) + DB -rw / -rd
 создание подписки
 Client (author_id)-> API Gateway (Sync) -> Subscription Service (Sync) + DB -rw (author_id + user_id jwt) + outbox -> Broker subs.created
 создание ленты (Async)
 ? - Subscription Service ->  Post Service -> Feed Service (Sync) + DB
 // Subscription Service ->  Feed Service (Sync) + DB -rw  -> Post Srvice -> Feed Service
 обновление ленты
-post.created (post-4, author_id) -> Subscription Service -> Post Service (Sync / Async) + DB -r -> Feed Service + DB -rw
+post.created (post-4, author_id) -> Subscription Service -> Post Service (Sync / Async) + DB -rd -> Feed Service + DB -rw
 уведомление о новом посте
 post.created -> Notification Service
 регистрация
